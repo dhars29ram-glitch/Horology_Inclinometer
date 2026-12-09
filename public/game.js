@@ -185,4 +185,43 @@
   function coilAt(x, y) {
     return coils.some(c => c.active && c.x === x && c.y === y);
   }
+
+  function doAction() {
+    actions++;
+    if (actions % 5 === 0) {
+      gravity = (gravity + 1) % 4;
+      lastMessage = "GRAVITY SHIFTED";
+    }
+    syncBobs();
+    updateHud();
+  }
+
+  function move(dir) {
+    if (state !== "playing" || !dirs[dir]) return;
+    const [dx, dy] = dirs[dir];
+    const nx = player.x + dx;
+    const ny = player.y + dy;
+    if (cellBlocked(nx, ny)) return;
+    if (coilAt(nx, ny)) {
+      lose("The slipping mainspring caught the load.");
+      return;
+    }
+
+    player.x = nx;
+    player.y = ny;
+    moves++;
+    doAction();
+
+    if (player.x === exit.x && player.y === exit.y) {
+      win();
+      return;
+    }
+    if (moves > levelData[level - 1].targetMoves + 12) {
+      lose("The load became unstable. The mechanism resets.");
+      return;
+    }
+    updateHud();
+    draw();
+  }
+
 })();

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -34,6 +34,23 @@
         </div>
       </div>
     </section>
+    <section class="controls">
+      <div class="move-pad" aria-label="Movement controls">
+        <button data-move="up" type="button" aria-label="Move up">▲</button>
+        <div>
+          <button data-move="left" type="button" aria-label="Move left">◀</button>
+          <button data-move="down" type="button" aria-label="Move down">▼</button>
+          <button data-move="right" type="button" aria-label="Move right">▶</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="tiltLeft" type="button">↺ Tilt</button>
+        <button id="tiltRight" type="button">Tilt ↻</button>
+        <button id="restart" type="button">↻ Restart</button>
+        <button id="levels" type="button">Levels</button>
+      </div>
+    </section>
+    <p class="hint">PC: Arrow keys / WASD to move · Q / E to tilt · R to restart · Touch: use the controls.</p>
     <footer>HOROLOGY INCLINOMETER <span>•</span> 20 MECHANICAL CHAMBERS</footer>
   </main>
   <script src="game.js"></script>

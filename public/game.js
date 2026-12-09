@@ -486,4 +486,38 @@
     }
   }
 
+  function selectLevel() {
+    const grid = $("levelGrid");
+    grid.innerHTML = "";
+    const maxUnlocked = Math.max(unlocked, 1);
+    for (let i = 1; i <= 20; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = String(i).padStart(2, "0");
+      btn.disabled = i > maxUnlocked;
+      if (completedLevels.has(i)) btn.classList.add("done");
+      if (i === level) btn.classList.add("current");
+      btn.title = levelData[i - 1].name;
+      btn.addEventListener("click", () => newLevel(i));
+      grid.appendChild(btn);
+    }
+    const prevState = state;
+    state = "menu";
+    showOverlay(
+      "SELECT CHAMBER",
+      `Choose an unlocked chamber (1–${maxUnlocked}). Clearing a chamber unlocks the next.`,
+      "RESUME",
+      () => {
+        if (prevState === "playing") {
+          state = "playing";
+          $("levelGrid").classList.add("hidden");
+          $("overlay").classList.add("hidden");
+        } else {
+          newLevel(level);
+        }
+      },
+      true
+    );
+  }
+
 })();

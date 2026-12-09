@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#d7a84d;--muted:#a99b84;--panel:#1b1713;--line:#5d4528}
 body{margin:0;background:radial-gradient(ellipse at top,#302116 0,#100d0b 58%);color:#f3e8d2;font-family:Georgia,serif;min-height:100vh}
 .shell{width:min(100%,980px);margin:auto;padding:18px 18px 24px}
@@ -33,3 +33,26 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.actions button{font-size:12px}
 .hint{text-align:center;color:#a99b84;font:11px Arial,sans-serif;margin:2px 0 18px}
 footer{text-align:center;color:#78664d;font:9px Arial,sans-serif;letter-spacing:2px}footer span{color:var(--gold)}
+@media(max-width:560px){
+  .shell{padding:12px 10px 20px}
+  .topbar{align-items:flex-start}
+  h1{max-width:220px;line-height:1.2}
+  .level-pill{font-size:10px;padding:7px}
+  .hud{grid-template-columns:repeat(2,1fr);gap:6px}
+  .hud div{padding:7px}
+  .hud strong{font-size:12px}
+  .controls{align-items:center;flex-direction:column}
+  .move-pad{order:2}
+  .actions{justify-content:center;order:1}
+  .actions button{padding:10px}
+  .hint{line-height:1.5}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .shell{max-width:850px;padding-top:6px}
+  .topbar{padding-bottom:5px}
+  .hud{padding:5px 0}
+  .hud div{padding:5px}
+  .controls{padding:5px}
+  .hint,footer{display:none}
+  .game-wrap canvas{max-height:55vh}
+}

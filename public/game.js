@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
 
   const canvas = document.getElementById("game");
@@ -520,4 +520,38 @@
     );
   }
 
+  document.querySelectorAll("[data-move]").forEach(b => {
+    b.addEventListener("click", () => move(b.dataset.move));
+  });
+  $("tiltLeft").addEventListener("click", () => tilt(-1));
+  $("tiltRight").addEventListener("click", () => tilt(1));
+  $("restart").addEventListener("click", () => newLevel(level));
+  $("levels").addEventListener("click", selectLevel);
+
+  window.addEventListener("keydown", e => {
+    const map = {
+      ArrowUp: "up", w: "up", W: "up",
+      ArrowDown: "down", s: "down", S: "down",
+      ArrowLeft: "left", a: "left", A: "left",
+      ArrowRight: "right", d: "right", D: "right"
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      move(map[e.key]);
+    }
+    if (e.key === "q" || e.key === "Q") tilt(-1);
+    if (e.key === "e" || e.key === "E") tilt(1);
+    if (e.key === "r" || e.key === "R") newLevel(level);
+  });
+
+  loadProgress().finally(() => {
+    resize();
+    updateHud();
+    showOverlay(
+      "ENTER THE MECHANISM",
+      "Balance the two inclinometer nodes and guide the load to the exit. Gravity rotates clockwise after every five actions.",
+      "START LEVEL 1",
+      () => newLevel(1)
+    );
+  });
 })();

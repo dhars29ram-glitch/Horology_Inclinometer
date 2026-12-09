@@ -337,4 +337,153 @@
     $("scoreLabel").textContent = bestScore;
   }
 
+  function drawGear(cx, cy, r, teeth, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 4; i++) {
+      const a = (i * Math.PI * 2) / (teeth * 4);
+      const rr = i % 4 < 2 ? r : r - 8;
+      const x = Math.cos(a) * rr;
+      const y = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#261b12");
+    bg.addColorStop(1, "#0c0a09");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawGear(105, 95, 70, 12, "#50391f");
+    drawGear(700, 390, 100, 16, "#39291a");
+    drawGear(670, 80, 42, 10, "#634622");
+
+    const ox = 80, oy = 26;
+
+    path.forEach((p, i) => {
+      ctx.fillStyle = i === path.length - 1 ? "#8a622d" : "#49321d";
+      ctx.fillRect(ox + p.x * CELL + 4, oy + p.y * CELL + 4, CELL - 8, CELL - 8);
+    });
+
+    walls.forEach(w => {
+      ctx.fillStyle = "#171310";
+      ctx.fillRect(ox + w.x * CELL + 2, oy + w.y * CELL + 2, CELL - 4, CELL - 4);
+      ctx.strokeStyle = "#594126";
+      ctx.strokeRect(ox + w.x * CELL + 3, oy + w.y * CELL + 3, CELL - 6, CELL - 6);
+    });
+
+    ctx.strokeStyle = "#795a32";
+    ctx.globalAlpha = 0.22;
+    for (let x = 0; x <= COLS; x++) {
+      ctx.beginPath();
+      ctx.moveTo(ox + x * CELL, oy);
+      ctx.lineTo(ox + x * CELL, oy + ROWS * CELL);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= ROWS; y++) {
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + y * CELL);
+      ctx.lineTo(ox + COLS * CELL, oy + y * CELL);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    coils.forEach(c => {
+      if (!c.active) return;
+      const x = ox + c.x * CELL + CELL / 2;
+      const y = oy + c.y * CELL + CELL / 2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = "#d35b38";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let t = 0; t < Math.PI * 5; t += 0.1) {
+        const r = 2 + t * 1.35;
+        const px = Math.cos(t + c.phase) * r;
+        const py = Math.sin(t + c.phase) * r;
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const ex = ox + exit.x * CELL + CELL / 2;
+    const ey = oy + exit.y * CELL + CELL / 2;
+    ctx.fillStyle = "#e6bd65";
+    ctx.beginPath();
+    ctx.arc(ex, ey, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#26190e";
+    ctx.beginPath();
+    ctx.arc(ex, ey, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffe5a0";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("EXIT", ex, ey + 4);
+
+    // Draw inclinometer tether & nodes anchored to the load.
+    const px = ox + player.x * CELL + CELL / 2;
+    const py = oy + player.y * CELL + CELL / 2;
+    const bx = ox + bobB.x * CELL + CELL / 2;
+    const by = oy + bobB.y * CELL + CELL / 2;
+    ctx.strokeStyle = "#b8873c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    [bobA, bobB].forEach((b, i) => {
+      const x = ox + b.x * CELL + CELL / 2;
+      const y = oy + b.y * CELL + CELL / 2;
+      ctx.fillStyle = i ? "#78b8b0" : "#e5c16f";
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff0c7";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = "#e7d1a6";
+    ctx.beginPath();
+    ctx.arc(px, py, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#9c6c32";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = "#332114";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("LOAD", px, py + 4);
+
+    ctx.fillStyle = "#f1d49c";
+    ctx.font = "bold 15px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("GRAVITY: " + gravityNames[gravity], 18, 22);
+    ctx.fillStyle = "#b79a6a";
+    ctx.font = "12px Arial";
+    ctx.fillText(levelData[level - 1]?.name || "The Watch", 18, 42);
+    if (lastMessage) {
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#e2ad62";
+      ctx.fillText(lastMessage, W - 18, 22);
+    }
+  }
+
 })();

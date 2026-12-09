@@ -16,6 +16,24 @@
       </div>
       <div class="level-pill">LEVEL <b id="levelNumber">01</b> / 20</div>
     </header>
+    <section class="hud">
+      <div><small>GRAVITY</small><strong id="gravityLabel">DOWN ↓</strong></div>
+      <div><small>ACTIONS UNTIL SHIFT</small><strong id="shiftCount">5</strong></div>
+      <div><small>LOAD BALANCE</small><strong id="balanceLabel">STABLE</strong></div>
+      <div><small>BEST SCORE</small><strong id="scoreLabel">0</strong></div>
+    </section>
+    <section class="game-wrap">
+      <canvas id="game" aria-label="Horology Inclinometer game board"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="dialog">
+          <p class="eyebrow" id="overlayEyebrow">THE WATCH IS WAITING</p>
+          <h2 id="overlayTitle">Enter the mechanism</h2>
+          <p id="overlayText">Balance the plumb-bobs. Guide the load to the brass exit. Gravity changes after every fifth action.</p>
+          <div id="levelGrid" class="level-grid hidden" aria-label="Select level"></div>
+          <button id="overlayButton" type="button">START LEVEL 1</button>
+        </div>
+      </div>
+    </section>
     <footer>HOROLOGY INCLINOMETER <span>•</span> 20 MECHANICAL CHAMBERS</footer>
   </main>
   <script src="game.js"></script>

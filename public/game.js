@@ -224,4 +224,58 @@
     draw();
   }
 
+  function tilt(amount) {
+    if (state !== "playing") return;
+    gravity = (gravity + amount + 4) % 4;
+    actions++;
+    moves++;
+    lastMessage = "INCLINOMETER TILTED";
+    syncBobs();
+    if (moves > levelData[level - 1].targetMoves + 12) {
+      lose("The balance slipped beyond its safe range.");
+      return;
+    }
+    updateHud();
+    draw();
+  }
+
+  function saveLocalProgress() {
+    localStorage.setItem("horologyBestScore", String(bestScore));
+    localStorage.setItem("horologyUnlocked", String(unlocked));
+    localStorage.setItem("horologyCompleted", JSON.stringify([...completedLevels].sort((a, b) => a - b)));
+  }
+
+  function win() {
+    state = "won";
+    score = Math.max(100, 1000 - moves * 25 - level * 8);
+    bestScore = Math.max(bestScore, score);
+    completedLevels.add(level);
+    unlocked = Math.min(20, Math.max(unlocked, level + 1));
+    saveLocalProgress();
+    saveProgress(true);
+    showOverlay(
+      "CHAMBER STABILIZED",
+      `Level ${level} complete. Score: ${score}. The next mechanism is waiting.`,
+      level === 20 ? "COMPLETE THE ODYSSEY" : "NEXT LEVEL",
+      () => (level === 20 ? showEnding() : newLevel(level + 1))
+    );
+    draw();
+  }
+
+  function lose(message) {
+    state = "lost";
+    showOverlay("THE WATCH HAS STOPPED", message, "RETRY LEVEL", () => newLevel(level));
+    draw();
+  }
+
+  function showEnding() {
+    state = "complete";
+    showOverlay(
+      "THE ODYSSEY IS COMPLETE",
+      "All 20 chambers have been stabilized. The pocket watch falls silent… for now.",
+      "PLAY AGAIN",
+      () => newLevel(1)
+    );
+  }
+
 })();

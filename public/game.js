@@ -278,4 +278,63 @@
     );
   }
 
+  function showOverlay(title, text, button, fn, showLevels = false) {
+    $("overlayTitle").textContent = title;
+    $("overlayText").textContent = text;
+    $("overlayButton").textContent = button;
+    $("overlayEyebrow").textContent = state === "lost" ? "MECHANISM FAILURE" : "HOROLOGY INCLINOMETER";
+    $("overlayButton").onclick = fn;
+    $("levelGrid").classList.toggle("hidden", !showLevels);
+    $("overlay").classList.remove("hidden");
+  }
+
+  async function saveProgress(completed) {
+    try {
+      const r = await fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ playerId, level, score, completed })
+      });
+      if (r.ok) {
+        const p = await r.json();
+        unlocked = Math.max(unlocked, p.unlockedLevel || 1);
+        bestScore = Math.max(bestScore, p.bestScore || 0);
+        if (Array.isArray(p.completedLevels)) {
+          p.completedLevels.forEach(lvl => completedLevels.add(lvl));
+        }
+        saveLocalProgress();
+        $("scoreLabel").textContent = bestScore;
+      }
+    } catch (_e) {
+      /* Game remains playable offline; local progress is still stored. */
+    }
+  }
+
+  async function loadProgress() {
+    try {
+      const r = await fetch("/api/progress");
+      if (!r.ok) return;
+      const p = await r.json();
+      const mine = p[playerId];
+      if (mine) {
+        unlocked = Math.max(unlocked, mine.unlockedLevel || 1);
+        bestScore = Math.max(bestScore, mine.bestScore || 0);
+        if (Array.isArray(mine.completedLevels)) {
+          mine.completedLevels.forEach(lvl => completedLevels.add(lvl));
+        }
+        saveLocalProgress();
+        $("scoreLabel").textContent = bestScore;
+      }
+    } catch (_e) {
+      /* Backend is optional for local-only play. */
+    }
+  }
+
+  function updateHud() {
+    $("gravityLabel").textContent = gravityNames[gravity];
+    $("shiftCount").textContent = String(5 - (actions % 5));
+    $("balanceLabel").textContent = gravity % 2 === 0 ? "STABLE" : "CHECK";
+    $("scoreLabel").textContent = bestScore;
+  }
+
 })();

@@ -1,0 +1,13 @@
+﻿*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#d7a84d;--muted:#a99b84;--panel:#1b1713;--line:#5d4528}
+body{margin:0;background:radial-gradient(ellipse at top,#302116 0,#100d0b 58%);color:#f3e8d2;font-family:Georgia,serif;min-height:100vh}
+.shell{width:min(100%,980px);margin:auto;padding:18px 18px 24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.eyebrow{font:700 10px/1.4 Arial,sans-serif;letter-spacing:2.4px;color:var(--gold);margin:0 0 6px}
+h1{font-size:clamp(20px,4vw,32px);letter-spacing:2px;margin:0}h1 span{color:var(--gold)}
+.level-pill{border:1px solid var(--line);padding:9px 12px;border-radius:5px;font:12px Arial,sans-serif;white-space:nowrap}
+.level-pill b{color:var(--gold);font-size:17px;margin-left:5px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0}
+.hud div{background:#211a14;border:1px solid #493721;border-radius:5px;padding:8px 10px;min-width:0}
+.hud small{display:block;color:var(--muted);font:9px Arial,sans-serif;letter-spacing:1px;margin-bottom:5px}
+.hud strong{font:bold 13px Arial,sans-serif;color:#f2d59d}

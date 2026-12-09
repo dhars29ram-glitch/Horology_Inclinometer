@@ -69,4 +69,120 @@
     draw();
   }
   window.addEventListener("resize", resize);
+
+  function seeded(n, lvl) {
+    const x = Math.sin(n * 127.1 + lvl * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function shortestPathLength(start, goal, wallList, coilList) {
+    const blocked = new Set();
+    wallList.forEach(w => blocked.add(`${w.x},${w.y}`));
+    coilList.forEach(c => { if (c.active) blocked.add(`${c.x},${c.y}`); });
+
+    const key = (x, y) => `${x},${y}`;
+    const queue = [{ x: start.x, y: start.y, dist: 0 }];
+    const visited = new Set([key(start.x, start.y)]);
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (cur.x === goal.x && cur.y === goal.y) return cur.dist;
+      for (const [dx, dy] of Object.values(dirs)) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+        const k = key(nx, ny);
+        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+        if (blocked.has(k) || visited.has(k)) continue;
+        visited.add(k);
+        queue.push({ x: nx, y: ny, dist: cur.dist + 1 });
+      }
+    }
+    return Infinity;
+  }
+
+  function newLevel(n) {
+    level = Math.max(1, Math.min(20, n));
+    actions = 0;
+    gravity = 0;
+    moves = 0;
+    score = 0;
+    lastMessage = "";
+    state = "playing";
+    player = { x: 1, y: 5 };
+    exit = { x: 8, y: 1 };
+    walls = [];
+    coils = [];
+    syncBobs();
+
+    const cfg = levelData[level - 1];
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) {
+          walls.push({ x, y });
+        }
+      }
+    }
+
+    const route = [
+      { x: 1, y: 5 }, { x: 2, y: 5 }, { x: 3, y: 5 }, { x: 4, y: 5 },
+      { x: 4, y: 4 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 },
+      { x: 6, y: 2 }, { x: 7, y: 2 }, { x: 8, y: 2 }, { x: 8, y: 1 }
+    ];
+    path = route;
+    const safe = new Set(route.map(p => `${p.x},${p.y}`));
+
+    for (let y = 1; y < ROWS - 1; y++) {
+      for (let x = 1; x < COLS - 1; x++) {
+        if (safe.has(`${x},${y}`)) continue;
+        if (seeded(x * 13 + y * 7 + level, level) < cfg.walls / 55) {
+          walls.push({ x, y });
+        }
+      }
+    }
+
+    // Place mechanical coils without ever creating an unsolvable chamber.
+    const usedCoils = new Set([`${player.x},${player.y}`, `${exit.x},${exit.y}`]);
+    for (let i = 0; i < cfg.coils; i++) {
+      const candidate = route[4 + ((i * 2 + level) % 6)];
+      const k = `${candidate.x},${candidate.y}`;
+      if (usedCoils.has(k)) continue;
+      const trial = { x: candidate.x, y: candidate.y, phase: i * 1.7, active: true };
+      coils.push(trial);
+      const dist = shortestPathLength(player, exit, walls, coils);
+      if (dist <= cfg.targetMoves + 6) {
+        usedCoils.add(k);
+      } else {
+        coils.pop();
+        // Try placing on an adjacent open non-wall cell so hazards still scale.
+        for (let y = 1; y < ROWS - 1; y++) {
+          for (let x = 1; x < COLS - 1; x++) {
+            const altKey = `${x},${y}`;
+            if (usedCoils.has(altKey) || cellBlocked(x, y)) continue;
+            const alt = { x, y, phase: i * 1.7, active: true };
+            coils.push(alt);
+            if (shortestPathLength(player, exit, walls, coils) <= cfg.targetMoves + 6) {
+              usedCoils.add(altKey);
+              y = ROWS;
+              break;
+            }
+            coils.pop();
+          }
+        }
+      }
+    }
+
+    $("levelNumber").textContent = String(level).padStart(2, "0");
+    $("levelGrid").classList.add("hidden");
+    $("overlay").classList.add("hidden");
+    updateHud();
+    draw();
+  }
+
+  function cellBlocked(x, y) {
+    return walls.some(w => w.x === x && w.y === y);
+  }
+
+  function coilAt(x, y) {
+    return coils.some(c => c.active && c.x === x && c.y === y);
+  }
 })();
